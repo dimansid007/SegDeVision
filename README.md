@@ -4,7 +4,7 @@
 
 **Segmentation · Detection · Vision**
 
-Приложение для ручной и полуавтоматической разметки изображений и видеокадров и подготовки датасетов **Segmentation** и **Detection** на Windows.
+Приложение для ручной и полуавтоматической разметки изображений и видеокадров и подготовки датасетов **Segmentation**, **Detection** и **Classification** на Windows.
 
 [![Release](https://img.shields.io/github/v/release/dimansid007/SegDeVision?label=Release)](https://github.com/dimansid007/SegDeVision/releases)
 ![Platform](https://img.shields.io/badge/Windows-x64-0078D4)
@@ -22,6 +22,8 @@
 SegDeVision помогает создавать и редактировать аннотации объектов, автоматически предлагать маски с помощью **MobileSAM**, аугментировать изображения и готовить выборки для обучения моделей. Программа предназначена для пользователей готового Windows-приложения: устанавливать Python, PyTorch и CUDA отдельно не требуется.
 
 ## Возможности
+
+В версии **v0.1.2** доступны три режима: **Segmentation**, **Detection** и **Classification**.
 
 | Разметка и подготовка | Работа с проектом |
 | --- | --- |
@@ -79,6 +81,19 @@ SegDeVision помогает создавать и редактировать а
 
 **Скриншоты для документации:** `docs/images/SourceSelection.png`, `docs/images/VideoExtraction.png`, `docs/images/VideoPreview.png`, `docs/images/VideoSplit.png`. Добавьте настоящие снимки этих окон в указанные файлы перед публикацией; имена приведены как рекомендуемые.
 
+## Режим Classification (классификация изображений) — v0.1.2
+
+**Classification реализован** как третий режим работы SegDeVision. Он назначает **один класс изображению целиком**, без рамок, масок и отдельных объектов.
+
+1. В поле **«Режим разметки»** выберите **Classification**.
+2. Откройте изображение или импортированный видеокадр и выделите нужный класс в списке классов.
+3. Нажмите **«Присвоить класс (A)»** и **«Сохранить (Ctrl+S)»**. При повторном открытии сохранённый класс загружается автоматически.
+4. Чтобы отменить назначение, нажмите **«Снять класс»**, затем сохраните изменение.
+5. При необходимости выберите аугментации. Они сохраняются отдельно для текущего изображения, а при разделении добавляются **только в train**.
+6. Запустите **«Разделить датасет»**. Классификация экспортируется в `training_split/classification/train/<класс>/`, `val/<класс>/`, `test/<класс>/` в формате папок по именам классов. Для классификации учёт классов при разделении включён принудительно.
+
+В этом режиме инструменты рисования недоступны; остаются просмотр, масштабирование и перемещение. Сведения о назначенном классе хранятся в `classification/annotations/*.json`, подготовленные аугментации — в `classification/augmentations/`, а настройки разделения — в `split_manifest_classification.json`.
+
 ## Структура выходного датасета
 
 ```text
@@ -91,17 +106,23 @@ dataset_export/
 │   ├── images/
 │   ├── labels/
 │   └── data.yaml
+├── classification/
+│   ├── annotations/
+│   └── augmentations/
 ├── training_split/
 │   ├── segmentation/
 │   │   ├── images/{train,val,test}/
 │   │   ├── labels/{train,val,test}/
 │   │   └── data.yaml
-│   └── detection/
-│       ├── images/{train,val,test}/
-│       ├── labels/{train,val,test}/
-│       └── data.yaml
+│   ├── detection/
+│   │   ├── images/{train,val,test}/
+│   │   ├── labels/{train,val,test}/
+│   │   └── data.yaml
+│   └── classification/
+│       └── {train,val,test}/<название_класса>/
 ├── classes.json
 ├── class_mapping.json
+├── split_manifest_classification.json
 ├── augmentation_manifest.json
 └── split_manifest.json
 ```
@@ -129,6 +150,10 @@ dataset_export/
 Подробные инструкции по инструментам, классам, аугментациям, экспорту и просмотру датасетов находятся в руководстве пользователя.
 
 [Руководство пользователя](Руководство_пользователя_SegDeVision.pdf)
+
+## Планы развития
+
+- **Обучение моделей:** выбор архитектуры и параметров обучения непосредственно в SegDeVision (планируется для будущего выпуска).
 
 ## Обратная связь
 
